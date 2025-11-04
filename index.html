@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Simulador TVM / TVI · Cálculo I · Fundación Universitaria Konrad Lorenz</title>
+
+<style>
+:root{
+  --brand:#4B1D6B; --bg1:#0F0A1F; --bg2:#1A1433; --card:#18112A; --ink:#EDECF4;
+  --muted:#A7A2BD; --accent:#FF2F8E; --cta:#B7F000; --bd:#2A2243;
+  --good:#22C55E; --warn:#F59E0B; --bad:#EF4444;
+  --fx:#7DD3FC; --sec:#4ade80; --tan:#FACC15; --ptA:#60a5fa; --ptB:#fb7185;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; color:var(--ink);
+  background:linear-gradient(120deg,var(--bg1),var(--bg2));
+  font:15px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial;
+}
+.container{
+  max-width:1200px;
+  margin:24px auto;
+  padding:24px;
+}
+header{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  margin-bottom:16px;
+  text-align:center;
+}
+header img{
+  max-height:80px;
+  width:auto;
+}
+header h1{
+  margin:0;
+  font-weight:800;
+  font-size:20px;
+  letter-spacing:.2px;
+}
+header .tag{
+  font-size:12px;
+  padding:2px 8px;
+  border-radius:999px;
+  background:#FFE247;
+  color:#3a3100;
+  font-weight:600;
+}
+.tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:10px 0 16px;
+  justify-content:center;
+}
+.tabbtn{
+  padding:10px 14px;
+  border-radius:12px;
+  border:1px solid var(--bd);
+  background:#140F26;
+  color:var(--ink);
+  cursor:pointer;
+  font-weight:700;
+  font-size:14px;
+  letter-spacing:.2px;
+}
+.tabbtn.active{
+  background:linear-gradient(90deg,var(--accent),#FF6DB1);
+  color:#16071A;
+  border:none;
+}
+.grid{
+  display:grid;
+  grid-template-columns:380px 1fr;
+  gap:18px;
+}
+@media(max-width:1024px){
+  .grid{grid-template-columns:1fr}
+}
+.card{
+  background:rgba(24,17,42,.88);
+  border:1px solid var(--bd);
+  border-radius:16px;
+  padding:16px;
+  backdrop-filter: blur(4px);
+}
+.card h2{
+  margin:0 0 10px 0;
+  font-size:16px;
+  font-weight:700;
+  color:var(--ink);
+  letter-spacing:.2px;
+}
+label{
+  display:block;
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+input,select,button{
+  width:100%;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--bd);
+  background:#140F26;
+  color:var(--ink);
+  font-size:14px;
+  font-weight:500;
+}
+input[type="range"]{
+  cursor:pointer;
+}
+button{
+  cursor:pointer;
+  font-weight:700;
+  letter-spacing:.2px;
+}
+button.primary{
+  background:linear-gradient(90deg,var(--accent),#FF6DB1);
+  color:#16071A;
+  border:none;
+}
+button.primary:hover{
+  filter:brightness(1.06);
+}
+button.ghost{
+  background:#140F26;
+}
+button.ghost:hover{
+  border-color:#4A3B7A;
+}
+.row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.row>*{
+  flex:1;
+}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  border:1px solid #3A2E63;
+  color:#DCD7EE;
+  flex-wrap:wrap;
+}
+.pill.good{
+  border-color:rgba(34,197,94,.35);
+  color:#CFF7D8;
+}
+.pill.warn{
+  border-color:rgba(245,158,11,.35);
+  color:#FDE69C;
+}
+.pill.bad{
+  border-color:rgba(239,68,68,.35);
+  color:#FFD2D2;
+}
+.mono{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:14px;
+  word-break:break-word;
+}
+.footer{
+  margin-top:12px;
+  font-size:12px;
+  color:#b8b3ce;
+}
+.kbd{
+  font:600 12px ui-monospace,monospace;
+  background:#140F26;
+  border:1px solid var(--bd);
+  border-bottom-width:2px;
+  border-radius:6px;
+  padding:2px 6px;
+  color:var(--ink);
+}
+.canvas-shell{
+  position:relative;
+}
+canvas{
+  width:100%;
+  height:420px;
+  border-radius:12px;
+  background:#120C22;
+  border:1px solid var(--bd);
+}
+@media(max-width:1024px){
+  canvas{height:360px}
+}
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  font-size:12px;
+  line-height:1.3;
+  color:var(--ink);
+  margin:6px 0 10px;
+}
+.dot{
+  width:12px;
+  height:12px;
+  border-radius:3px;
+  display:inline-block;
+  margin-right:6px;
+}
+.hint{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:4px;
+  line-height:1.4;
+}
+select.exampleSel{
+  font-size:13px;
+  background:#1a1433;
+  color:var(--ink);
+}
+.inline-flex{
+  display:flex;
+  align-items:flex-end;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.inline-flex>div{
+  flex:1;
+  min-width:110px;
+}
+
+/* Referencias */
+.refcard{
+  margin-top:18px;
+}
+.refcard ul{
+  margin:8px 0 0 16px;
+  color:var(--ink);
+  font-size:14px;
+}
+.refcard a{
+  color:#A0E1FF;
+  text-decoration:none;
+  border-bottom:1px dashed #A0E1FF;
+  font-weight:500;
+}
+.refcard a:hover{
+  color:#CFF4FF;
+}
+
+/* responsive tweak for header / grid spacing */
+@media(max-width:480px){
+  header h1{font-size:17px}
+  .grid{gap:14px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <img src="https://www.konradlorenz.edu.co/wp-content/themes/andreco/images/logo-konrad.png"
+         alt="Fundación Universitaria Konrad Lorenz">
+    <h1>Simulador Interactivo · Razón de Cambio Promedio (TVM) e Instantánea (TVI)</h1>
+    <span class="tag">Cálculo I · Variación · Módulo Derivadas</span>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tabbtn active" data-tab="tvm">TVM · Razón de Cambio Promedio</button>
+    <button class="tabbtn" data-tab="tvi">TVI · Razón de Cambio Instantánea</button>
+  </div>
+
+  <!-- TAB TVM -->
+  <section id="tab-tvm">
+    <div class="grid">
+      <!-- panel izquierdo TVM -->
+      <section class="card">
+        <h2>Razón de cambio promedio (TVM)</h2>
+
+        <p class="hint">
+          Mueve los puntos A y B sobre la curva. Se recalcula
+          <span class="mono">TVM = (f(b) − f(a)) / (b − a)</span>
+          y se dibuja la recta secante.
+        </p>
+
+        <!-- elegir función -->
+        <label for="tvm-func">Función f(x)</label>
+        <select id="tvm-func" class="exampleSel">
+          <option value="x*x">f(x)=x²</option>
+          <option value="x*x*x">f(x)=x³</option>
+          <option value="Math.sin(x)">f(x)=sin(x)</option>
+          <option value="Math.exp(x)">f(x)=e^x</option>
+        </select>
+
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label for="tvm-a">a (punto A)</label>
+            <input id="tvm-a" type="range" min="-5" max="5" step="0.1" value="1" />
+            <div class="mono" id="tvm-a-val">a = 1.0</div>
+          </div>
+          <div>
+            <label for="tvm-b">b (punto B)</label>
+            <input id="tvm-b" type="range" min="-5" max="5" step="0.1" value="4" />
+            <div class="mono" id="tvm-b-val">b = 4.0</div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label for="tvm-xrange">Rango X ±</label>
+            <input id="tvm-xrange" type="number" step="0.5" value="6" />
+          </div>
+          <div>
+            <label for="tvm-yrange">Rango Y ±</label>
+            <input id="tvm-yrange" type="number" step="0.5" value="40" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="primary" id="tvm-reset">Reset (a=1, b=4)</button>
+          <button class="ghost" id="tvm-png">Descargar PNG</button>
+          <button class="ghost" id="tvm-pdf">Descargar PDF</button>
+        </div>
+
+        <div style="margin-top:12px" id="tvm-status" class="pill good mono">
+          TVM[a,b] = …
+        </div>
+
+        <p class="hint" id="tvm-hint-msg" style="margin-top:10px">
+          Observa cómo la TVM refleja un cambio promedio entre A y B.
+        </p>
+
+        <p class="footer" style="margin-top:16px">
+          Tip: <span class="kbd">Click</span> cerca del punto azul o rojo para "agarrarlo" y arrastrarlo.
+        </p>
+      </section>
+
+      <!-- panel derecho TVM -->
+      <section class="card">
+        <h2>Gráfica TVM</h2>
+
+        <div class="legend">
+          <span><span class="dot" style="background:var(--ptA)"></span>Punto A (a, f(a))</span>
+          <span><span class="dot" style="background:var(--ptB)"></span>Punto B (b, f(b))</span>
+          <span><span class="dot" style="background:var(--sec)"></span>Recta secante</span>
+          <span><span class="dot" style="background:var(--fx)"></span>f(x)</span>
+        </div>
+
+        <div class="canvas-shell">
+          <canvas id="tvm-canvas" aria-label="Simulador TVM"></canvas>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- TAB TVI -->
+  <section id="tab-tvi" style="display:none">
+    <div class="grid">
+      <!-- panel izquierdo TVI -->
+      <section class="card">
+        <h2>Razón de cambio instantánea (TVI)</h2>
+
+        <p class="hint">
+          Aquí usamos el mismo concepto de secante, pero hacemos que el segundo
+          punto se acerque a A con un pequeño h.
+          Cuando h → 0 obtenemos la pendiente de la tangente (la derivada).
+        </p>
+
+        <!-- elegir función -->
+        <label for="tvi-func">Función f(x)</label>
+        <select id="tvi-func" class="exampleSel">
+          <option value="x*x">f(x)=x²</option>
+          <option value="x*x*x">f(x)=x³</option>
+          <option value="Math.sin(x)">f(x)=sin(x)</option>
+          <option value="Math.exp(x)">f(x)=e^x</option>
+        </select>
+
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label for="tvi-a">a (punto base)</label>
+            <input id="tvi-a" type="range" min="-5" max="5" step="0.1" value="2" />
+            <div class="mono" id="tvi-a-val">a = 2.0</div>
+          </div>
+          <div>
+            <label for="tvi-h">h (desplazamiento)</label>
+            <input id="tvi-h" type="range" min="-2" max="2" step="0.05" value="1" />
+            <div class="mono" id="tvi-h-val">h = 1.00</div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label for="tvi-xrange">Rango X ±</label>
+            <input id="tvi-xrange" type="number" step="0.5" value="6" />
+          </div>
+          <div>
+            <label for="tvi-yrange">Rango Y ±</label>
+            <input id="tvi-yrange" type="number" step="0.5" value="40" />
+          </div>
+        </div>
+
+        <div class="inline-flex" style="margin-top:12px">
+          <div>
+            <button class="primary" id="tvi-reduce-h">Reducir h</button>
+          </div>
+          <div>
+            <button class="ghost" id="tvi-animate">Animar h→0</button>
+          </div>
+          <div>
+            <button class="ghost" id="tvi-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="ghost" id="tvi-png">Descargar PNG</button>
+          <button class="ghost" id="tvi-pdf">Descargar PDF</button>
+        </div>
+
+        <div style="margin-top:12px" id="tvi-status" class="pill good mono">
+          TVM(a,h) = …  |  TVI(a) ≈ …
+        </div>
+
+        <p class="hint" id="tvi-hint-msg" style="margin-top:10px">
+          Cuando h es muy pequeño, la secante casi coincide con la tangente.
+        </p>
+
+        <p class="footer" style="margin-top:16px">
+          En cálculo formal:
+          <span class="mono">TVI(a) = lim (h→0) ( f(a+h)−f(a) ) / h</span>.
+        </p>
+      </section>
+
+      <!-- panel derecho TVI -->
+      <section class="card">
+        <h2>Gráfica TVI</h2>
+
+        <div class="legend">
+          <span><span class="dot" style="background:var(--ptA)"></span>Punto A (a, f(a))</span>
+          <span><span class="dot" style="background:var(--ptB)"></span>Punto A+h (a+h, f(a+h))</span>
+          <span><span class="dot" style="background:var(--sec)"></span>Secante (promedio)</span>
+          <span><span class="dot" style="background:var(--tan)"></span>Tangente (instantánea)</span>
+          <span><span class="dot" style="background:var(--fx)"></span>f(x)</span>
+        </div>
+
+        <div class="canvas-shell">
+          <canvas id="tvi-canvas" aria-label="Simulador TVI"></canvas>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Referencias -->
+  <section class="card refcard">
+    <h2 style="margin:0 0 8px 0;font-size:16px">Referencias (OVA)</h2>
+    <ul>
+      <li><a href="https://es.symbolab.com/graphing-calculator" target="_blank" rel="noopener">Symbolab – Calculadora Gráfica</a></li>
+      <li><a href="https://openstax.org/books/cálculo-volumen-1/pages/3-introduccion" target="_blank" rel="noopener">OpenStax – Funciones y razón de cambio</a></li>
+    </ul>
+    <p class="hint" style="margin:10px 0 0">
+      Recurso desarrollado para acompañar la explicación de TVM (tasa media)
+      y TVI (tasa instantánea) como antesala a la derivada formal.
+    </p>
+  </section>
+</div>
+
+<script>
+/* util general */
+const $ = s => document.querySelector(s);
+const on = (el,ev,fn)=>el.addEventListener(ev,fn);
+function roundPretty(v,p=6){
+  if(!isFinite(v))return String(v);
+  const a=Math.abs(v);
+  if(a===0)return'0';
+  if(a<1e-4||a>=1e6)return v.toExponential(3);
+  return Number(v.toFixed(p)).toString();
+}
+
+/* ==== Tabs ==== */
+document.querySelectorAll('.tabbtn').forEach(btn=>{
+  on(btn,'click',()=>{
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab=btn.dataset.tab;
+    $('#tab-tvm').style.display = (tab==='tvm')?'':'none';
+    $('#tab-tvi').style.display = (tab==='tvi')?'':'none';
+    resizeAndRedrawAll();
+  });
+});
+
+/* ======= Matemática base ======= */
+function parseFunc(str){
+  // str es JS válido en términos de x: x*x , Math.sin(x), etc
+  // devolvemos una función segura f(x)
+  return function(x){
+    try{
+      // new Function para evaluar solamente x, Math
+      const fn = new Function('x','Math',`return ${str};`);
+      const y = fn(x,Math);
+      if(!isFinite(y)) return NaN;
+      return y;
+    }catch{
+      return NaN;
+    }
+  };
+}
+function slopeSecant(f,a,b){
+  if(b===a) return NaN;
+  const fa=f(a), fb=f(b);
+  return (fb-fa)/(b-a);
+}
+function slopeTangentApprox(f,a,h){
+  if(h===0) return NaN;
+  return slopeSecant(f,a,a+h);
+}
+
+/* ======== DRAW HELPERS ======== */
+function fitCanvas(canvas){
+  const dpr=window.devicePixelRatio||1;
+  canvas.width = canvas.clientWidth*dpr;
+  canvas.height= canvas.clientHeight*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
+}
+function getNiceStep(range){
+  let e=Math.floor(Math.log10(range/5)),s=Math.pow(10,e);
+  if((range/s)<2)s/=5;else if((range/s)<5)s/=2;
+  return s;
+}
+function drawAxes(ctx,W,H,xmin,xmax,ymin,ymax,x2px,y2px){
+  ctx.strokeStyle="#444"; ctx.lineWidth=1;
+  ctx.fillStyle="#C9C5DF"; ctx.font="12px monospace";
+
+  // eje x
+  const y0=y2px(0);
+  if(y0>0&&y0<H){
+    ctx.beginPath();
+    ctx.moveTo(0,y0);
+    ctx.lineTo(W,y0);
+    ctx.stroke();
+  }
+  // ticks x
+  const stepX=getNiceStep(xmax-xmin);
+  for(let x=Math.ceil(xmin/stepX)*stepX;x<=xmax;x+=stepX){
+    const px=x2px(x);
+    if(px>0&&px<W){
+      ctx.beginPath();
+      ctx.moveTo(px,y0-4);
+      ctx.lineTo(px,y0+4);
+      ctx.stroke();
+      ctx.fillText(roundPretty(x,2),px+4,Math.max(12,y0-6));
+    }
+  }
+
+  // eje y
+  const x0=x2px(0);
+  if(x0>0&&x0<W){
+    ctx.beginPath();
+    ctx.moveTo(x0,0);
+    ctx.lineTo(x0,H);
+    ctx.stroke();
+  }
+  // ticks y
+  const stepY=getNiceStep(ymax-ymin);
+  for(let y=Math.ceil(ymin/stepY)*stepY;y<=ymax;y+=stepY){
+    const py=y2px(y);
+    if(py>0&&py<H){
+      ctx.beginPath();
+      ctx.moveTo(x0-4,py);
+      ctx.lineTo(x0+4,py);
+      ctx.stroke();
+      ctx.fillText(roundPretty(y,2),x0+6,py-2);
+    }
+  }
+}
+function drawCurve(ctx,f,xmin,xmax,x2px,y2px,color,w){
+  ctx.strokeStyle=color;
+  ctx.lineWidth=w;
+  ctx.beginPath();
+  let pen=false;
+  const N=400;
+  for(let i=0;i<N;i++){
+    const x=xmin+(xmax-xmin)*i/(N-1);
+    const y=f(x);
+    const px=x2px(x), py=y2px(y);
+    if(Number.isFinite(y)){
+      if(!pen){ctx.moveTo(px,py);pen=true;}
+      else ctx.lineTo(px,py);
+    }else{
+      pen=false;
+    }
+  }
+  ctx.stroke();
+}
+function drawPoint(ctx,x,y,x2px,y2px,color,r=5){
+  if(!Number.isFinite(x)||!Number.isFinite(y))return;
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.arc(x2px(x),y2px(y),r,0,2*Math.PI);
+  ctx.fill();
+}
+function drawSegment(ctx,x1,y1,x2,y2,x2px,y2px,color,w,pattern=null){
+  ctx.save();
+  ctx.strokeStyle=color;
+  ctx.lineWidth=w;
+  if(pattern){
+    ctx.setLineDash(pattern);
+  }
+  ctx.beginPath();
+  ctx.moveTo(x2px(x1),y2px(y1));
+  ctx.lineTo(x2px(x2),y2px(y2));
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ======== TVM STATE ======== */
+const tvmState = {
+  fExpr:"x*x",
+  f:x=>x*x,
+  a:1,
+  b:4,
+  xrange:6,
+  yrange:40,
+  dragging:null // "A" | "B" | null
+};
+const tvmCanvas = $('#tvm-canvas');
+
+/* ======== TVI STATE ======== */
+const tviState = {
+  fExpr:"x*x",
+  f:x=>x*x,
+  a:2,
+  h:1,
+  xrange:6,
+  yrange:40,
+  animFrame:null
+};
+const tviCanvas = $('#tvi-canvas');
+
+/* ========== DRAW TVM ========== */
+function drawTVM(){
+  const ctx=fitCanvas(tvmCanvas);
+  const W=tvmCanvas.clientWidth,H=tvmCanvas.clientHeight;
+
+  const xmin=-tvmState.xrange, xmax=tvmState.xrange;
+  const ymin=-tvmState.yrange, ymax=tvmState.yrange;
+  const x2px=x=>(x-xmin)/(xmax-xmin)*W;
+  const y2px=y=>H-(y-ymin)/(ymax-ymin)*H;
+
+  ctx.clearRect(0,0,W,H);
+  drawAxes(ctx,W,H,xmin,xmax,ymin,ymax,x2px,y2px);
+
+  // curva f(x)
+  drawCurve(ctx,tvmState.f,xmin,xmax,x2px,y2px,'var(--fx)',2.4);
+
+  // puntos A,B
+  const Ax=tvmState.a, Ay=tvmState.f(Ax);
+  const Bx=tvmState.b, By=tvmState.f(Bx);
+
+  // recta secante
+  const m = slopeSecant(tvmState.f,Ax,Bx);
+  if(isFinite(m)){
+    // y = m(x-Ax)+Ay
+    const yL = m*(xmin-Ax)+Ay;
+    const yR = m*(xmax-Ax)+Ay;
+    drawSegment(ctx,xmin,yL,xmax,yR,x2px,y2px,'var(--sec)',2.0);
+  }
+
+  // dibujar puntos
+  drawPoint(ctx,Ax,Ay,x2px,y2px,'var(--ptA)',6);
+  drawPoint(ctx,Bx,By,x2px,y2px,'var(--ptB)',6);
+
+  // status numérico
+  let msg;
+  if(isFinite(m)){
+    msg = `TVM[a,b] = (f(b)-f(a))/(b-a) = ${roundPretty(m,6)}`;
+  }else{
+    msg = `TVM[a,b] indefinida si a=b`;
+  }
+  $('#tvm-status').textContent = msg;
+
+  // hint
+  const dist = Math.abs(Bx-Ax);
+  if(dist>2){
+    $('#tvm-hint-msg').textContent =
+      "Observa: puntos lejos ⇒ la secante mide el cambio promedio en todo ese tramo.";
+  }else if(dist>0.3){
+    $('#tvm-hint-msg').textContent =
+      "Cuando A y B se acercan, la recta secante ya se parece a la tangente.";
+  }else{
+    $('#tvm-hint-msg').textContent =
+      "Estás casi en el concepto de cambio instantáneo (derivada).";
+  }
+
+  // valores UI
+  $('#tvm-a-val').textContent = `a = ${roundPretty(tvmState.a,3)}`;
+  $('#tvm-b-val').textContent = `b = ${roundPretty(tvmState.b,3)}`;
+}
+
+/* ========== DRAW TVI ========== */
+function drawTVI(){
+  const ctx=fitCanvas(tviCanvas);
+  const W=tviCanvas.clientWidth,H=tviCanvas.clientHeight;
+
+  const xmin=-tviState.xrange, xmax=tviState.xrange;
+  const ymin=-tviState.yrange, ymax=tviState.yrange;
+  const x2px=x=>(x-xmin)/(xmax-xmin)*W;
+  const y2px=y=>H-(y-ymin)/(ymax-ymin)*H;
+
+  ctx.clearRect(0,0,W,H);
+  drawAxes(ctx,W,H,xmin,xmax,ymin,ymax,x2px,y2px);
+
+  const f=tviState.f;
+  const a=tviState.a;
+  const h=tviState.h;
+  const A=[a,f(a)];
+  const B=[a+h,f(a+h)];
+
+  // curva
+  drawCurve(ctx,f,xmin,xmax,x2px,y2px,'var(--fx)',2.4);
+
+  // secante entre A y B
+  const mSec = slopeSecant(f,a,a+h);
+  if(isFinite(mSec)){
+    const yL = mSec*(xmin-a)+A[1];
+    const yR = mSec*(xmax-a)+A[1];
+    drawSegment(ctx,xmin,yL,xmax,yR,x2px,y2px,'var(--sec)',2.0);
+  }
+
+  // tangente (límite h→0 ~ derivada numérica)
+  const hTiny = 1e-4;
+  const mTan = slopeTangentApprox(f,a,hTiny);
+  if(isFinite(mTan)){
+    const yL2 = mTan*(xmin-a)+A[1];
+    const yR2 = mTan*(xmax-a)+A[1];
+    drawSegment(ctx,xmin,yL2,xmax,yR2,x2px,y2px,'var(--tan)',2.0,[6,4]);
+  }
+
+  // puntos
+  drawPoint(ctx,A[0],A[1],x2px,y2px,'var(--ptA)',6);
+  drawPoint(ctx,B[0],B[1],x2px,y2px,'var(--ptB)',6);
+
+  // status
+  let tviText = "…";
+  if(isFinite(mTan)) tviText = roundPretty(mTan,6);
+  let tvmText = "…";
+  if(isFinite(mSec)) tvmText = roundPretty(mSec,6);
+
+  $('#tvi-status').textContent =
+    `TVM(a,h) = ${tvmText}  |  TVI(a) ≈ ${tviText}`;
+
+  // hints
+  if(Math.abs(h)>0.6){
+    $('#tvi-hint-msg').textContent =
+      "h grande ⇒ secante mide cambio promedio en un tramo amplio.";
+  }else if(Math.abs(h)>0.15){
+    $('#tvi-hint-msg').textContent =
+      "h más pequeño ⇒ la secante casi toca la curva en A.";
+  }else{
+    $('#tvi-hint-msg').textContent =
+      "h → 0 ⇒ la secante se vuelve tangente. Esa pendiente es la TVI(a), la derivada.";
+  }
+
+  // valores UI
+  $('#tvi-a-val').textContent = `a = ${roundPretty(tviState.a,3)}`;
+  $('#tvi-h-val').textContent = `h = ${roundPretty(tviState.h,3)}`;
+}
+
+/* ======== EXPORT helpers ======== */
+function downloadPNG(canvas, name){
+  // redibujar antes de exportar para tener alta resolución actualizada
+  resizeAndRedrawAll();
+  const a=document.createElement('a');
+  a.download=name;
+  a.href=canvas.toDataURL('image/png');
+  a.click();
+}
+function downloadPDF(canvas, title, metaHtml){
+  resizeAndRedrawAll();
+  const dataUrl=canvas.toDataURL('image/png');
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
+  <style>
+  body{font-family:system-ui,sans-serif;margin:40px;background:#f8f9fa;color:#1e293b}
+  h1{font-size:24px;border-bottom:2px solid #e2e8f0;padding-bottom:10px;color:#1e293b}
+  .card{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-top:20px;font-size:16px;line-height:1.4}
+  code{background:#e2e8f0;padding:2px 6px;border-radius:4px;font-family:monospace;word-break:break-all}
+  img{max-width:100%;height:auto;border:1px solid #ddd;border-radius:8px;margin-top:20px}
+  @media print{@page{margin:1cm}body{background:white}}
+  </style></head>
+  <body>
+    <h1>${title}</h1>
+    <div class="card">${metaHtml||''}</div>
+    <img src="${dataUrl}" alt="captura simulador">
+  </body></html>`;
+  const w=window.open('','_blank');
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+  setTimeout(()=>{w.print();w.close();},400);
+}
+
+/* ======== EVENTOS TVM UI ======== */
+on($('#tvm-func'),'change',e=>{
+  tvmState.fExpr = e.target.value;
+  tvmState.f = parseFunc(tvmState.fExpr);
+  drawTVM();
+});
+on($('#tvm-a'),'input',e=>{
+  tvmState.a=parseFloat(e.target.value);
+  drawTVM();
+});
+on($('#tvm-b'),'input',e=>{
+  tvmState.b=parseFloat(e.target.value);
+  drawTVM();
+});
+on($('#tvm-xrange'),'input',e=>{
+  tvmState.xrange=Math.max(1,parseFloat(e.target.value)||1);
+  drawTVM();
+});
+on($('#tvm-yrange'),'input',e=>{
+  tvmState.yrange=Math.max(1,parseFloat(e.target.value)||1);
+  drawTVM();
+});
+on($('#tvm-reset'),'click',()=>{
+  tvmState.a=1; tvmState.b=4;
+  $('#tvm-a').value=1; $('#tvm-b').value=4;
+  drawTVM();
+});
+on($('#tvm-png'),'click',()=>downloadPNG(tvmCanvas,'tvm.png'));
+on($('#tvm-pdf'),'click',()=>{
+  const meta = `<p><b>Función:</b> <code>f(x)=${tvmState.fExpr}</code><br>
+  <b>a:</b> ${roundPretty(tvmState.a,3)}, <b>b:</b> ${roundPretty(tvmState.b,3)}<br>
+  <b>TVM:</b> ${(function(){
+    const m=slopeSecant(tvmState.f,tvmState.a,tvmState.b);
+    return isFinite(m)?roundPretty(m,6):'indef.';
+  })()}</p>`;
+  downloadPDF(tvmCanvas,'Reporte TVM',meta);
+});
+
+/* ======== Drag en TVM canvas (arrastrar A o B directo en la curva) ======== */
+function tvmCanvasToX(evt){
+  const rect=tvmCanvas.getBoundingClientRect();
+  const px=evt.clientX-rect.left;
+  const W=tvmCanvas.clientWidth;
+  const xmin=-tvmState.xrange, xmax=tvmState.xrange;
+  return xmin + (xmax - xmin)*(px/W);
+}
+function tvmNearestPoint(xClick){
+  // decide si arrastrar A o B (elige el más cercano al click)
+  const dA=Math.abs(xClick - tvmState.a);
+  const dB=Math.abs(xClick - tvmState.b);
+  return dA < dB ? "A" : "B";
+}
+on(tvmCanvas,'mousedown',e=>{
+  const xClick = tvmCanvasToX(e);
+  tvmState.dragging = tvmNearestPoint(xClick);
+});
+on(window,'mouseup',()=>{tvmState.dragging=null;});
+on(window,'mousemove',e=>{
+  if(!tvmState.dragging) return;
+  const xNew = tvmCanvasToX(e);
+  if(tvmState.dragging==="A"){
+    tvmState.a = xNew;
+    $('#tvm-a').value = xNew;
+  }else{
+    tvmState.b = xNew;
+    $('#tvm-b').value = xNew;
+  }
+  drawTVM();
+});
+
+/* ======== EVENTOS TVI UI ======== */
+on($('#tvi-func'),'change',e=>{
+  tviState.fExpr=e.target.value;
+  tviState.f=parseFunc(tviState.fExpr);
+  drawTVI();
+});
+on($('#tvi-a'),'input',e=>{
+  tviState.a=parseFloat(e.target.value);
+  drawTVI();
+});
+on($('#tvi-h'),'input',e=>{
+  tviState.h=parseFloat(e.target.value);
+  drawTVI();
+});
+on($('#tvi-xrange'),'input',e=>{
+  tviState.xrange=Math.max(1,parseFloat(e.target.value)||1);
+  drawTVI();
+});
+on($('#tvi-yrange'),'input',e=>{
+  tviState.yrange=Math.max(1,parseFloat(e.target.value)||1);
+  drawTVI();
+});
+on($('#tvi-reset'),'click',()=>{
+  tviState.a=2; tviState.h=1;
+  $('#tvi-a').value=2;
+  $('#tvi-h').value=1;
+  drawTVI();
+});
+on($('#tvi-png'),'click',()=>downloadPNG(tviCanvas,'tvi.png'));
+on($('#tvi-pdf'),'click',()=>{
+  const meta = `<p><b>Función:</b> <code>f(x)=${tviState.fExpr}</code><br>
+  <b>a:</b> ${roundPretty(tviState.a,3)}, <b>h:</b> ${roundPretty(tviState.h,3)}<br>
+  <b>TVM(a,h):</b> ${(function(){
+    const m=slopeSecant(tviState.f,tviState.a,tviState.a+tviState.h);
+    return isFinite(m)?roundPretty(m,6):'indef.';
+  })()}<br>
+  <b>TVI(a)≈</b> ${(function(){
+    const mt=slopeTangentApprox(tviState.f,tviState.a,1e-4);
+    return isFinite(mt)?roundPretty(mt,6):'indef.';
+  })()}</p>`;
+  downloadPDF(tviCanvas,'Reporte TVI',meta);
+});
+
+/* botón "Reducir h" */
+on($('#tvi-reduce-h'),'click',()=>{
+  tviState.h *= 0.5;
+  if(Math.abs(tviState.h)<0.001) tviState.h = (tviState.h>=0?0.001:-0.001);
+  $('#tvi-h').value=tviState.h;
+  drawTVI();
+});
+
+/* animación h -> 0 */
+on($('#tvi-animate'),'click',()=>{
+  if(tviState.animFrame){
+    cancelAnimationFrame(tviState.animFrame);
+    tviState.animFrame=null;
+    return;
+  }
+  let start=null;
+  const h0 = tviState.h;
+  function step(ts){
+    if(!start) start=ts;
+    const t=(ts-start)/2000; // 2s anim
+    const factor=Math.max(0.001, 1 - t); // va a 0
+    tviState.h = h0 * factor;
+    $('#tvi-h').value=tviState.h;
+    drawTVI();
+    if(factor>0.001){
+      tviState.animFrame=requestAnimationFrame(step);
+    }else{
+      tviState.animFrame=null;
+    }
+  }
+  tviState.animFrame=requestAnimationFrame(step);
+});
+
+/* ======== resize handler ======== */
+function resizeAndRedrawAll(){
+  // redibuja el canvas activo para mantener nitidez
+  drawTVM();
+  drawTVI();
+}
+on(window,'resize',resizeAndRedrawAll);
+
+/* ======== init ======== */
+function initUIFromState(){
+  $('#tvm-a').value=tvmState.a;
+  $('#tvm-b').value=tvmState.b;
+  $('#tvm-xrange').value=tvmState.xrange;
+  $('#tvm-yrange').value=tvmState.yrange;
+  $('#tvm-func').value=tvmState.fExpr;
+
+  $('#tvi-a').value=tviState.a;
+  $('#tvi-h').value=tviState.h;
+  $('#tvi-xrange').value=tviState.xrange;
+  $('#tvi-yrange').value=tviState.yrange;
+  $('#tvi-func').value=tviState.fExpr;
+}
+initUIFromState();
+resizeAndRedrawAll();
+</script>
+</body>
+</html>
